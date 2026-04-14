@@ -1,0 +1,73 @@
+Options -Indexes
+RewriteEngine On
+
+# MIME types explícitos para archivos estáticos
+AddType application/javascript .js
+AddType text/css .css
+AddType image/svg+xml .svg
+AddType image/png .png
+AddType image/jpeg .jpg .jpeg
+AddType image/gif .gif
+AddType image/webp .webp
+AddType image/x-icon .ico
+AddType font/woff .woff
+AddType font/woff2 .woff2
+AddType font/ttf .ttf
+AddType font/eot .eot
+
+# Servir archivos estáticos directamente (sin procesar como PHP)
+<FilesMatch "\.(js|css|png|svg|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|eot)$">
+    SetHandler None
+    ForceType none
+</FilesMatch>
+
+# Headers de caché para assets con hash
+<FilesMatch "\.(js|css|png|svg|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|eot)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+
+# Rutas de la API
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/health/?$ api/health.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/calendar-range/?$ api/calendar-range.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/reservations/?$ api/reservations.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/reservations/approve/?$ api/reservation-approve.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/reservations/cancel/?$ api/reservation-cancel.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/reports/reservations/?$ api/reports-reservations.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/blocked-dates/?$ api/blocked-dates.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/admin/backup/?$ api/backup.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/admin/mail-test/?$ api/mail-test.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/support/?$ api/support.php [L,QSA]
+
+# SPA fallback: cualquier ruta no encontrada sirve index.html
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]

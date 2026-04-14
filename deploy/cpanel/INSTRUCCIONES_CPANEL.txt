@@ -1,0 +1,47 @@
+ENTREGABLE PARA CPANEL CON MYSQL
+
+INSTALACION NUEVA
+
+1. Entra a cPanel > MySQL Databases.
+2. Crea una base llamada reservas. Normalmente quedara como catalinasedu_reservas.
+3. Crea un usuario llamado rsv. Normalmente quedara como catalinasedu_rsv.
+4. Agrega ese usuario a la base con ALL PRIVILEGES.
+5. Entra a phpMyAdmin, selecciona la base e importa database/01_schema.sql.
+6. Sube el ZIP catalinas-reservas-cpanel.zip al document root del dominio o subdominio.
+7. Extrae el ZIP.
+8. Edita api/db_config.php y coloca el nombre de base, usuario, clave MySQL y APP_ADMIN_KEY real.
+9. Verifica que index.html, .htaccess, api/, assets/ y database/ queden directamente dentro del document root.
+10. Abre https://tu-dominio.com/api/health. Debe responder {"ok":true,"database":true}.
+11. Abre https://tu-dominio.com y prueba una reserva.
+
+REEMPLAZAR VERSION YA SUBIDA
+
+1. Haz una copia de seguridad de api/db_config.php antes de reemplazar.
+2. Sube catalinas-reservas-cpanel.zip a public_html/reservas.
+3. Extrae y reemplaza archivos.
+4. Vuelve a colocar tus credenciales reales en api/db_config.php.
+5. Si ya habias importado la version MySQL anterior, entra a phpMyAdmin e importa database/02_upgrade_existing_mysql.sql una sola vez.
+6. Si ya tenias una version anterior a aprobaciones/espacios, importa database/03_upgrade_approval_spaces_email.sql una sola vez.
+7. Prueba https://reservas.catalinas.edu.ec/api/health.
+
+IMPORTANTE
+
+- Este paquete usa PHP + MySQL con PDO. No necesita Node.js en cPanel.
+- Las reservas se guardan en la tabla reservations.
+- Los cambios importantes quedan registrados en audit_logs.
+- El reporte de reservas por fecha se consulta desde la misma pantalla y se puede descargar en CSV.
+- La clave APP_ADMIN_KEY protege reportes, cancelaciones, fechas bloqueadas y respaldo.
+- Las nuevas solicitudes quedan como pendientes y el panel administrativo permite aprobarlas o cancelarlas.
+- Correo Outlook SMTP:
+  APP_EMAIL_MODE = 'smtp'
+  APP_SMTP_HOST = 'smtp-mail.outlook.com' (o 'smtp.office365.com' para cuenta empresarial)
+  APP_SMTP_PORT = 587
+  APP_SMTP_SECURE = 'tls' (STARTTLS)
+  APP_SMTP_USER debe ser el correo completo de Outlook.
+  APP_SMTP_PASSWORD debe ser la clave de Outlook o una clave de aplicacion si tiene verificacion en dos pasos.
+  APP_MAIL_FROM debe coincidir con APP_SMTP_USER para evitar rechazos de Outlook.
+- Para probar correo abre /api/admin/mail-test?adminKey=TU_CLAVE&to=correo@dominio.com despues de configurar api/db_config.php.
+- Si usas una cuenta empresarial de Microsoft 365 y falla smtp-mail.outlook.com, cambia APP_SMTP_HOST a smtp.office365.com.
+- El logo institucional catalinas-logo.png debe quedar en la raiz publica junto a index.html.
+- No subas node_modules al hosting.
+- Si usas reservas.catalinas.edu.ec, sube el contenido del ZIP a public_html/reservas.
